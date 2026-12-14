@@ -19,7 +19,7 @@ jobs:
         include:
           - python-version: '3.7'
             runner: ubuntu-22.04
-          - python-version: '3.14'
+          - python-version: '3.15'
             runner: ubuntu-24.04
     runs-on: ${{ matrix.runner }}
     container:
@@ -61,4 +61,4 @@ jobs:
           persist-credentials: false
       - uses: espressif/idf-ci/.github/actions/aggregate-pytest-coverage@main
         with:
-          expected-shards: test-results-linux-3.7 test-results-linux-3.14
+          expected-shards: test-results-linux-3.7 test-results-linux-3.15

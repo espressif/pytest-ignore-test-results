@@ -37,7 +37,7 @@ jobs:
         with:
           run_id: ${{ github.event.workflow_run.id }}
           name_is_regexp: true
-          name: '^test-results-(linux-3\.(7|14)|coverage-summary)$'
+          name: '^test-results-(linux-3\.(7|15)|coverage-summary)$'
           path: ${{ runner.temp }}/test-results
           if_no_artifact_found: ignore
 
@@ -54,7 +54,7 @@ jobs:
               if [ -f "$summary/complete.txt" ]; then title=Total; fi
               printf '%s, %s\n' "$title" "$summary/coverage-total.xml"
             fi
-            for version in 3.7 3.14; do
+            for version in 3.7 3.15; do
               shard="linux-$version"
               dir="$root/test-results-$shard"
               if [ -f "$dir/coverage-$shard.xml" ] && [ -f "$dir/pytest-$shard.xml" ]; then
