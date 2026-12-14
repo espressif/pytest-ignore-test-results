@@ -1,0 +1,68 @@
+name: Python Tests
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    paths:
+      - "**/*.py"
+      - pyproject.toml
+      - .github/workflows/test-python.yml
+      - .github/workflows/report-tests.yml
+
+jobs:
+  test-python:
+    name: pytest (Linux, Python ${{ matrix.python-version }})
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: '3.7'
+            runner: ubuntu-22.04
+          - python-version: '3.15'
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    container:
+      image: python:${{ matrix.python-version }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e '.[test]'
+      - name: Run pytest
+        env:
+          COVERAGE_FILE: coverage-data-linux-${{ matrix.python-version }}
+        run: >-
+          pytest --cov=pytest_ignore_test_results
+          --cov-report=term-missing:skip-covered
+          --cov-report=xml:coverage-linux-${{ matrix.python-version }}.xml
+          --junitxml=pytest-linux-${{ matrix.python-version }}.xml tests/
+      - name: Upload test results
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results-linux-${{ matrix.python-version }}
+          path: |
+            coverage-data-linux-${{ matrix.python-version }}
+            coverage-linux-${{ matrix.python-version }}.xml
+            pytest-linux-${{ matrix.python-version }}.xml
+          retention-days: 7
+
+  aggregate-coverage:
+    name: Aggregate coverage
+    if: ${{ !cancelled() }}
+    needs: test-python
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: espressif/idf-ci/.github/actions/aggregate-pytest-coverage@main
+        with:
+          shards: |
+            linux-3.7: Linux 3.7
+            linux-3.15: Linux 3.15

@@ -88,5 +88,8 @@ ignore-variadic-names = true
 quote-style = "single"
 docstring-code-format = true
 
+[tool.coverage.paths]
+pytest_ignore_test_results = ["pytest_ignore_test_results/", "**/pytest_ignore_test_results/"]
+
 [tool.pytest.ini_options]
 addopts = "-s"
