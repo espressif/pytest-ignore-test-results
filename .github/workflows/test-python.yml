@@ -63,6 +63,6 @@ jobs:
           persist-credentials: false
       - uses: espressif/idf-ci/.github/actions/aggregate-pytest-coverage@main
         with:
-          expected-shards: >-
-            test-results-linux-3.7
-            test-results-linux-3.15
+          shards: |
+            linux-3.7: Linux 3.7
+            linux-3.15: Linux 3.15
